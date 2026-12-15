@@ -7,6 +7,10 @@ This repository is a modified fork of:
   Copyright (c) 2026 小鞠 (酷安 u/3576884)
   License: MIT
 
+Target device:
+  This branch is only adapted for Xiaomi 18 (HyperOS 4 / Android 17).
+  Other models are not adapted or validated.
+
 Modifications and maintenance:
   Copyright (c) 2026 hzangjun
   - Removed all rear-screen (secondary display) features and related code.

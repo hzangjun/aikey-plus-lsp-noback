@@ -1,6 +1,6 @@
 # 爽歪了AI键·精简（AIKey Plus LSP / NoBack）
 
-基于 [jumaoli/aikey-plus-lsp](https://github.com/jumaoli/aikey-plus-lsp) v8.6.6 的 LSPosed 分支，保留 AI 键手势与动作分发，移除全部背屏功能，并在系统「设置 → AI 键」页面加入一个进入本模块设置页的入口。
+基于 [jumaoli/aikey-plus-lsp](https://github.com/jumaoli/aikey-plus-lsp) v8.6.6 的 LSPosed 分支，**本分支只适配小米 18**。保留 AI 键手势与动作分发，移除全部背屏功能，并在系统「设置 → AI 键」页面加入一个进入本模块设置页的入口。
 
 | 项目 | 值 |
 | --- | --- |
@@ -10,8 +10,10 @@
 | 最低系统 | Android 11（minSdk 30） |
 | 目标系统 | Android 14（targetSdk 34） |
 | 运行方式 | LSPosed 钩子，作用域：系统框架；系统设置入口还需要 `com.miui.securitycore` |
-| 参考机型 | 小米 18 Pro / HyperOS 4.0.27 / Android 17（上游实测） |
+| 适配机型 | **仅小米 18**（HyperOS 4 / Android 17） |
 | 许可 | MIT（见 [LICENSE](LICENSE)） |
+
+> **适配范围：本分支只适配小米 18。** 其他机型的 AI 键键码、系统框架实现和设置页结构可能不同，未做适配。
 
 ## 本分支改了什么
 
@@ -64,6 +66,7 @@
 ### 上游来源
 
 - 主项目：[jumaoli/aikey-plus-lsp](https://github.com/jumaoli/aikey-plus-lsp)，本仓库基于其 **v8.6.6** 源码修改。
+- 适配范围：本分支只适配小米 18（HyperOS 4 / Android 17）；上游项目曾在小米 18 Pro / OS4.0.27 / Android 17 上实测。
 - 原作者：小鞠（酷安 @3576884）；上游致谢：婉彬（酷安 @7789464）。
 - AI 键按键逻辑与部分动作实现参考 KernelSU 模块 **aikey_plus v1.1.1**（作者 NekoWannn）。
 - 上游背屏功能的启动方式曾参考 Cpek0（乐乐背屏）；本分支已移除背屏功能，但保留对上游作者的致谢。
@@ -116,6 +119,7 @@ Linux 脚本也支持用 `JAVA_HOME` 指定 JDK，以及用 `KEYSTORE`、`KEYSTO
 
 ## 已知限制
 
+- 本分支只适配小米 18，其他机型未适配、未验证。
 - 基于 HyperOS 4 的系统页面结构进行注入；其他 HyperOS 版本如果 Preference 框架不同，入口可能不显示。
 - 系统设置入口需要给 `com.miui.securitycore` 启用 LSPosed 作用域并重启。
 - 原生动作是否可用取决于具体机型和 MIUI 裁剪情况。
