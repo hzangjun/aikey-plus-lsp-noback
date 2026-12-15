@@ -17,6 +17,7 @@ Modifications and maintenance:
   - Added an entry to the system Settings -> AI key page that opens this
     module's settings screen (implemented with LSPosed in
     com.miui.securitycore).
+  - Added an optional "block AI key while locked" switch.
   - Updated documentation, version metadata and build scripts.
 
 Upstream acknowledgements:

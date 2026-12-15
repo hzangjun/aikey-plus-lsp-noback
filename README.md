@@ -5,7 +5,7 @@
 | 项目 | 值 |
 | --- | --- |
 | 包名 | `io.github.jumaoli.aikey` |
-| 版本 | `8.6.7-noback`（versionCode 93） |
+| 版本 | `8.6.8-noback`（versionCode 94） |
 | 应用名 | 爽歪了AI键·精简 |
 | 最低系统 | Android 11（minSdk 30） |
 | 目标系统 | Android 14（targetSdk 34） |
@@ -23,13 +23,17 @@
    - 删除支付宝付款码/乘车码的背屏参数版本；
    - 删除背屏 display id、自动探测、小部件选择等设置；
    - 删除 `SubScreenHook`、`WidgetActivity`、`WidgetBoard`、相关资源与 shell 动作。
-2. **系统设置入口**
+2. **锁屏屏蔽 AI 键**
+   - 新增开关「**锁屏屏蔽 AI 键**」，默认关闭；
+   - 打开后，在锁屏界面或息屏状态下按下 AI 键会被直接吞掉，不执行手势动作，也不触发系统 AI 键；
+   - 钩子里同时检查 `KeyguardManager` 与 `PowerManager.isInteractive()`，覆盖锁屏界面和息屏两种状态。
+3. **系统设置入口**
    - 在 `com.miui.securitycore` 的「AI 键」设置页顶部加入「**AI 键多功能设置**」入口；
    - 点击后直接打开本模块设置页；
    - 模块内新增开关「**系统设置里加入口**」，默认开启；
    - 入口通过 `androidx.preference.Preference` 注入，并兼容 `miuix.preference.Preference` / 框架 Preference 回退。
-3. **版本与文档**
-   - 版本号更新为 `8.6.7-noback`；
+4. **版本与文档**
+   - 版本号更新为 `8.6.8-noback`；
    - 重写本 README，补充上游来源与实现思路；
    - 保持原包名，方便在卸载上游原版后替换安装。
 
@@ -40,6 +44,7 @@
 - 「应用 / 自定义」：打开任意应用，或执行任意 root shell 命令
 - AI 键键码可配置（默认框架层 keyCode `690`，内核层 `689`）
 - 独占 AI 键、按键探测、震动反馈、常驻后台
+- 锁屏屏蔽 AI 键（可选开关，默认关闭）
 - 系统「设置 → AI 键」页面入口
 
 ## 安装与使用
@@ -56,6 +61,7 @@
    - 双击 → 系统功能 → 系统录屏
    - 长按 → 系统功能 → 手电筒
 7. 点「立即应用」。
+8. 需要锁屏时屏蔽 AI 键，打开「**锁屏屏蔽 AI 键**」开关即可。
 
 在系统「设置 → AI 键」页面顶部会看到「AI 键多功能设置」，点击即可进入模块页面。
 
@@ -91,6 +97,12 @@
 - 用反射创建 Preference 并添加到 `PreferenceScreen`，标题「AI 键多功能设置」；
 - 点击时通过 Intent 启动 `io.github.jumaoli.aikey/.MainActivity`；
 - 受 `Settings.System` 的 `aikey_takeover_page` 控制，对应模块里的「系统设置里加入口」开关。
+
+### 锁屏屏蔽的实现
+
+- 配置项为 `Settings.System` 的 `aikey_block_lock`，对应模块里的「锁屏屏蔽 AI 键」开关；
+- 按键进入 `KeyHook.handle()` 后，先用 `KeyguardManager#isKeyguardLocked()` / `isDeviceLocked()` 判断锁屏状态，再用 `PowerManager#isInteractive()` 兜底判断息屏；
+- 条件成立时直接拦截 down/up 事件并返回吞掉结果，不把事件交给 `GestureEngine`，也不派发任何动作。
 
 ## 构建
 

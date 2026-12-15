@@ -45,6 +45,8 @@ final class Bridge {
             long doubleMs = parseLong(android.provider.Settings.System.getString(cr, "aikey_double_ms"), 350);
             long tripleMs = parseLong(android.provider.Settings.System.getString(cr, "aikey_triple_ms"), 400);
             boolean haptic = !"0".equals(android.provider.Settings.System.getString(cr, "aikey_haptic"));
+            boolean blockLock = "1".equals(
+                    android.provider.Settings.System.getString(cr, "aikey_block_lock"));
             String codes = android.provider.Settings.System.getString(cr, "aikey_codes");
             // 系统「设置 → AI 键」页面里选的值优先（等于原值或 none 时忽略）
             String origClick = android.provider.Settings.System
@@ -62,7 +64,7 @@ final class Bridge {
                 lng = sysLong;
             }
             XposedBridge.log("AIKey: 从 Settings 读配置 single=" + single + " triple=" + triple);
-            return new HookConfig(true, true, false, haptic,
+            return new HookConfig(true, true, false, haptic, blockLock,
                     single == null ? "none" : single,
                     dbl == null ? "none" : dbl,
                     triple == null ? "none" : triple,

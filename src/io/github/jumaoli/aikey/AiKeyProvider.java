@@ -47,6 +47,7 @@ public class AiKeyProvider extends ContentProvider {
             out.putBoolean("consume", Prefs.boolVal(c, Prefs.K_CONSUME, true));
             out.putBoolean("probe", Prefs.boolVal(c, Prefs.K_PROBE, false));
             out.putBoolean("haptic", Prefs.boolVal(c, Prefs.K_HAPTIC, true));
+            out.putBoolean("block_lock", Prefs.boolVal(c, Prefs.K_BLOCK_LOCK, false));
             out.putString("single", Prefs.action(c, Prefs.G_SINGLE));
             out.putString("double", Prefs.action(c, Prefs.G_DOUBLE));
             out.putString("triple", Prefs.action(c, Prefs.G_TRIPLE));

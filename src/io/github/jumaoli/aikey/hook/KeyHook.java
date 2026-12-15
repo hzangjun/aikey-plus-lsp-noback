@@ -55,6 +55,9 @@ public final class KeyHook {
     private static int lastCode = -1;
     private static long lastProbe;
     private static long lastKeyLog;
+    private static long lastBlockLog;
+    private static android.app.KeyguardManager keyguardManager;
+    private static android.os.PowerManager powerManager;
     private static boolean installed;
     private static String helloInfo = "";
     private static final AtomicBoolean REFRESH_PENDING = new AtomicBoolean(false);
@@ -288,6 +291,48 @@ public final class KeyHook {
         return sBusyCached;
     }
 
+    /** 锁屏界面或息屏状态。优先看 Keyguard，再用屏幕是否点亮兜底。 */
+    private static boolean isLockedNow() {
+        Context c = ctx;
+        if (c == null) {
+            return false;
+        }
+        try {
+            if (keyguardManager == null) {
+                keyguardManager = (android.app.KeyguardManager)
+                        c.getSystemService(Context.KEYGUARD_SERVICE);
+            }
+            if (keyguardManager != null
+                    && (keyguardManager.isKeyguardLocked() || keyguardManager.isDeviceLocked())) {
+                return true;
+            }
+            if (powerManager == null) {
+                powerManager = (android.os.PowerManager)
+                        c.getSystemService(Context.POWER_SERVICE);
+            }
+            return powerManager != null && !powerManager.isInteractive();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static void logLockBlocked(final int code) {
+        long now = SystemClock.uptimeMillis();
+        if (now - lastBlockLog < 1000) {
+            return;
+        }
+        lastBlockLog = now;
+        XposedBridge.log("AIKey: 锁屏屏蔽 key code=" + code);
+        if (handler != null && ctx != null) {
+            handler.post(new Runnable() {
+                @Override
+                public void run() {
+                    Bridge.log(ctx, "锁屏屏蔽 AI 键 code=" + code);
+                }
+            });
+        }
+    }
+
 
     /** 返回 true 表示这个事件要吞掉。 */
     private static boolean handle(KeyEvent ev, Object pwm) {
@@ -304,6 +349,7 @@ public final class KeyHook {
         if (nativeBusy()) {
             return false;
         }
+        boolean blockNow = c.blockOnLock && isLockedNow();
         if (c.probe) {
             probe(ev);
         }
@@ -312,11 +358,16 @@ public final class KeyHook {
         synchronized (LOCK) {
             if (dt == lastDown && act == lastAct && code == lastCode) {
                 // 另一个挂钩点已经处理过同一个事件
-                return c.consume;
+                return blockNow || c.consume;
             }
             lastDown = dt;
             lastAct = act;
             lastCode = code;
+        }
+        if (blockNow) {
+            logLockBlocked(code);
+            maybeRefresh();
+            return true;
         }
         if (!c.enabled || ev.getRepeatCount() > 0) {
             return c.consume;

@@ -320,6 +320,14 @@ public class MainActivity extends Activity {
                     }
                 }));
         card.addView(divider());
+        card.addView(switchRow("锁屏屏蔽 AI 键", "锁屏或息屏时按下 AI 键直接拦截，不执行动作",
+                Prefs.K_BLOCK_LOCK, false, new SwitchListener() {
+                    @Override
+                    public void onChanged(boolean checked) {
+                        Engine.get(MainActivity.this).writeConfig();
+                    }
+                }));
+        card.addView(divider());
         card.addView(switchRow("按键探测", "把经过框架的按键码写进日志，用来确认 AI 键键码",
                 Prefs.K_PROBE, false, null));
         card.addView(divider());
@@ -782,6 +790,8 @@ public class MainActivity extends Activity {
                 sb.append("LONG_MS=").append(Prefs.longMs(c))
                         .append(" DOUBLE_MS=").append(Prefs.doubleMs(c))
                         .append(" TORCH=").append(Prefs.torchLevel(c)).append('\n');
+                sb.append("BLOCK_LOCK=")
+                        .append(Prefs.boolVal(c, Prefs.K_BLOCK_LOCK, false)).append('\n');
                 sb.append("\n--- 日志 ---\n").append(e.readLogsSync(80));
                 final String out = sb.toString();
                 ui.post(new Runnable() {

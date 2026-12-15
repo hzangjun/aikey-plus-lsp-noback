@@ -33,6 +33,7 @@ public final class Prefs {
     public static final String K_HOOK_BOOT = "hook_boot";
     public static final String K_HOOK_INFO = "hook_info";
     public static final String K_HAPTIC = "haptic";
+    public static final String K_BLOCK_LOCK = "block_lock";
     public static final String K_TAKEOVER = "takeover_page";
     public static final String K_CFG_TS = "cfg_ts";
     public static final String K_EVENT = "event_device";
@@ -116,6 +117,13 @@ public final class Prefs {
                 String v = sysStr(c, "aikey_haptic");
                 if (v != null) {
                     e.putBoolean(K_HAPTIC, !"0".equals(v));
+                    dirty = true;
+                }
+            }
+            if (sysNewer || !sp(c).contains(K_BLOCK_LOCK)) {
+                String v = sysStr(c, "aikey_block_lock");
+                if (v != null) {
+                    e.putBoolean(K_BLOCK_LOCK, "1".equals(v));
                     dirty = true;
                 }
             }
@@ -299,6 +307,7 @@ public final class Prefs {
         e.putBoolean(K_CONSUME, true);
         e.putBoolean(K_PROBE, false);
         e.putBoolean(K_HAPTIC, true);
+        e.putBoolean(K_BLOCK_LOCK, false);
         e.apply();
     }
 

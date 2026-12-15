@@ -9,6 +9,8 @@ public final class HookConfig {
     public final boolean consume;
     public final boolean probe;
     public final boolean haptic;
+    /** 锁屏 / 息屏时吞掉 AI 键，不执行任何手势动作。 */
+    public final boolean blockOnLock;
     public final String single;
     public final String doubleTap;
     public final String tripleTap;
@@ -20,12 +22,14 @@ public final class HookConfig {
     public final long at;
 
     public HookConfig(boolean enabled, boolean consume, boolean probe, boolean haptic,
+                      boolean blockOnLock,
                       String single, String doubleTap, String tripleTap, String longPress,
                       long longMs, long doubleMs, long tripleMs, int[] codes) {
         this.enabled = enabled;
         this.consume = consume;
         this.probe = probe;
         this.haptic = haptic;
+        this.blockOnLock = blockOnLock;
         this.single = single == null ? "none" : single;
         this.doubleTap = doubleTap == null ? "none" : doubleTap;
         this.tripleTap = tripleTap == null ? "none" : tripleTap;
@@ -55,7 +59,7 @@ public final class HookConfig {
     }
 
     public static HookConfig defaults() {
-        return new HookConfig(true, true, false, true,
+        return new HookConfig(true, true, false, true, false,
                 "flashlight", "record", "none", "screenshot", 900, 240, 300, new int[]{690});
     }
 
@@ -70,6 +74,7 @@ public final class HookConfig {
                 b.getBoolean("consume", true),
                 b.getBoolean("probe", false),
                 b.getBoolean("haptic", true),
+                b.getBoolean("block_lock", false),
                 b.getString("single", "none"),
                 b.getString("double", "none"),
                 b.getString("triple", "none"),

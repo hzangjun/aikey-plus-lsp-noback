@@ -162,6 +162,8 @@ public final class Engine {
             cmd.append("settings put system aikey_triple_ms ").append(Prefs.tripleMs(app)).append("; ");
             cmd.append("settings put system aikey_haptic ")
                     .append(Prefs.boolVal(app, Prefs.K_HAPTIC, true) ? 1 : 0).append("; ");
+            cmd.append("settings put system aikey_block_lock ")
+                    .append(Prefs.boolVal(app, Prefs.K_BLOCK_LOCK, false) ? 1 : 0).append("; ");
             cmd.append("settings put system aikey_codes ").append(q(Prefs.keyCodes(app))).append("; ");
             cmd.append("settings put system aikey_mode ").append(q(Prefs.mode(app))).append("; ");
             long now = System.currentTimeMillis();

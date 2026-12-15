@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.jumaoli.aikey"
-    android:versionCode="93"
-    android:versionName="8.6.7-noback">
+    android:versionCode="94"
+    android:versionName="8.6.8-noback">
 
     <uses-sdk
         android:minSdkVersion="30"
@@ -27,7 +27,7 @@
             android:value="true" />
         <meta-data
             android:name="xposeddescription"
-            android:value="爽歪了AI键：单击/双击/长按自定义（已移除背屏功能，支持系统 AI 键页入口）" />
+            android:value="爽歪了AI键：仅小米 18，已移除背屏功能，支持系统 AI 键页入口与锁屏屏蔽" />
         <meta-data
             android:name="xposedminversion"
             android:value="93" />
