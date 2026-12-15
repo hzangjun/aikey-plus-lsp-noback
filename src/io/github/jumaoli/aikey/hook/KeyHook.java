@@ -291,43 +291,58 @@ public final class KeyHook {
         return sBusyCached;
     }
 
-    /** 锁屏界面或息屏状态。优先看 Keyguard，再用屏幕是否点亮兜底。 */
-    private static boolean isLockedNow() {
+    /** 返回当前锁屏状态和原因，例如 keyguard、device、screen-off。 */
+    private static String lockState() {
         Context c = ctx;
         if (c == null) {
-            return false;
+            return "no-context";
         }
         try {
             if (keyguardManager == null) {
                 keyguardManager = (android.app.KeyguardManager)
                         c.getSystemService(Context.KEYGUARD_SERVICE);
             }
-            if (keyguardManager != null
-                    && (keyguardManager.isKeyguardLocked() || keyguardManager.isDeviceLocked())) {
-                return true;
+            if (keyguardManager != null) {
+                if (keyguardManager.isKeyguardLocked()) {
+                    return "keyguard";
+                }
+                if (keyguardManager.isDeviceLocked()) {
+                    return "device";
+                }
             }
             if (powerManager == null) {
                 powerManager = (android.os.PowerManager)
                         c.getSystemService(Context.POWER_SERVICE);
             }
-            return powerManager != null && !powerManager.isInteractive();
+            if (powerManager != null && !powerManager.isInteractive()) {
+                return "screen-off";
+            }
+            return "unlocked";
         } catch (Throwable t) {
-            return false;
+            return "error:" + t;
         }
     }
 
-    private static void logLockBlocked(final int code) {
+    /** 锁屏界面或息屏状态。优先看 Keyguard，再用屏幕是否点亮兜底。 */
+    private static boolean isLockedNow() {
+        return !"unlocked".equals(lockState());
+    }
+
+    private static void logLockState(final int code, final boolean blockOnLock,
+                                     final String why, final boolean blocked) {
         long now = SystemClock.uptimeMillis();
         if (now - lastBlockLog < 1000) {
             return;
         }
         lastBlockLog = now;
-        XposedBridge.log("AIKey: 锁屏屏蔽 key code=" + code);
+        XposedBridge.log("AIKey: lock-check key=" + code + " blockOnLock=" + blockOnLock
+                + " locked=" + why + " blocked=" + blocked);
         if (handler != null && ctx != null) {
             handler.post(new Runnable() {
                 @Override
                 public void run() {
-                    Bridge.log(ctx, "锁屏屏蔽 AI 键 code=" + code);
+                    Bridge.log(ctx, "锁屏检测 code=" + code + " 开关=" + blockOnLock
+                            + " 状态=" + why + " 拦截=" + blocked);
                 }
             });
         }
@@ -349,7 +364,8 @@ public final class KeyHook {
         if (nativeBusy()) {
             return false;
         }
-        boolean blockNow = c.blockOnLock && isLockedNow();
+        String lockNow = lockState();
+        boolean blockNow = c.blockOnLock && !"unlocked".equals(lockNow);
         if (c.probe) {
             probe(ev);
         }
@@ -365,9 +381,12 @@ public final class KeyHook {
             lastCode = code;
         }
         if (blockNow) {
-            logLockBlocked(code);
+            logLockState(code, c.blockOnLock, lockNow, true);
             maybeRefresh();
             return true;
+        }
+        if (c.blockOnLock) {
+            logLockState(code, true, lockNow, false);
         }
         if (!c.enabled || ev.getRepeatCount() > 0) {
             return c.consume;
