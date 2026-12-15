@@ -5,7 +5,7 @@
 | 项目 | 值 |
 | --- | --- |
 | 包名 | `io.github.jumaoli.aikey` |
-| 版本 | `8.6.8-noback`（versionCode 94） |
+| 版本 | `8.6.8-noback.1`（versionCode 95） |
 | 应用名 | 爽歪了AI键·精简 |
 | 最低系统 | Android 11（minSdk 30） |
 | 目标系统 | Android 14（targetSdk 34） |
@@ -33,7 +33,7 @@
    - 模块内新增开关「**系统设置里加入口**」，默认开启；
    - 入口通过 `androidx.preference.Preference` 注入，并兼容 `miuix.preference.Preference` / 框架 Preference 回退。
 4. **版本与文档**
-   - 版本号更新为 `8.6.8-noback`；
+   - 版本号更新为 `8.6.8-noback.1`；
    - 重写本 README，补充上游来源与实现思路；
    - 保持原包名，方便在卸载上游原版后替换安装。
 
