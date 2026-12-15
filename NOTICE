@@ -1,0 +1,30 @@
+AIKey Plus LSP / NoBack
+=======================
+
+This repository is a modified fork of:
+  https://github.com/jumaoli/aikey-plus-lsp
+  Version: v8.6.6
+  Copyright (c) 2026 小鞠 (酷安 u/3576884)
+  License: MIT
+
+Modifications and maintenance:
+  Copyright (c) 2026 hzangjun
+  - Removed all rear-screen (secondary display) features and related code.
+  - Added an entry to the system Settings -> AI key page that opens this
+    module's settings screen (implemented with LSPosed in
+    com.miui.securitycore).
+  - Updated documentation, version metadata and build scripts.
+
+Upstream acknowledgements:
+  - 婉彬 (酷安 @7789464)
+  - NekoWannn — original KernelSU module aikey_plus v1.1.1, whose key logic
+    and action implementations were used by the upstream project.
+  - Cpek0 — rear-screen launch approach (the feature has been removed here).
+  - LSPosed, Shizuku and Stellar projects.
+
+Third-party components in libs/:
+  shizuku-api.jar and shizuku-provider.jar are distributed by the Shizuku
+  project for integration with Shizuku / Stellar. They remain under their
+  own licenses and are not covered by this project's MIT license.
+
+The original MIT license text is retained in LICENSE.
